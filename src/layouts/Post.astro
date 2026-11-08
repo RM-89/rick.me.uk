@@ -83,6 +83,7 @@ if (nextPost != null) {
     </Container>
 
     <div class="content">
+        <div class="content-toc-sticky-sentinel"></div>
         {
             headings.length > 0
                 ? (
@@ -133,6 +134,13 @@ if (nextPost != null) {
     font-size: 1.2rem;
     color: var(--color-foreground-muted-1);
 
+    &-toc-sticky-sentinel {
+        height: 1px;
+        margin-bottom: -1px;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
     &-toc {
         flex: 1;
         min-width: 200px;
@@ -180,20 +188,28 @@ if (nextPost != null) {
         flex-direction: column;
 
         &-toc {
+            position: sticky;
+            top: 3.25em;
             box-sizing: border-box;
             width: 100%;
             max-width: 860px;
             padding: 0 2rem;
             margin: 0 auto 1.5rem auto;
+            z-index: 100;
 
-            :global(.toc) {
-                position: static;
-                top: auto;
+            &.is-stuck {
+                border-top: 2px solid var(--color-border-2);
+                background-color: rgba(34, 37, 47, 0.95);
             }
         }
 
         article {
             margin: 0 auto;
+
+            :global(h2),
+            :global(h3) {
+                scroll-margin-top: 5.5em;
+            }
         }
     }
 }
@@ -233,3 +249,27 @@ if (nextPost != null) {
     pointer-events: auto;
 }
 </style>
+
+<script>
+const toc = document.querySelector(".content-toc");
+
+if (toc) {
+    const sentinel = document.querySelector('.content-toc-sticky-sentinel');
+
+    let rootMargin = "0px";
+
+    // Try to compensate for the navbar
+    if (window.matchMedia("(width < 48rem)").matches) {
+        rootMargin = "-59px 0px 0px 0px";
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        toc.classList.toggle('is-stuck', entry.intersectionRatio === 0);
+      },
+        { rootMargin }
+    );
+
+    observer.observe(sentinel);
+}
+</script>

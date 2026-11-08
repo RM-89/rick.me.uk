@@ -16,61 +16,74 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= levels);
 ---
 
 <div class="toc">
-    <h4>In this post</h4>
-    <ul>
-        {
-            filteredHeadings.map((heading) => (
-                <li>
-                    <a href={`#${heading.slug}`} data-slug={heading.slug}>
+    <div class="default">
+        <h4>In this post</h4>
+        <ul>
+            {
+                filteredHeadings.map((heading) => (
+                    <li>
+                        <a href={`#${heading.slug}`} data-slug={heading.slug}>
+                            {heading.text}
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+
+    <div class="small-display">
+        <h4>In this post</h4>
+        <select id="toc-select">
+            {
+                filteredHeadings.map((heading) => (
+                    <option value={`#${heading.slug}`} data-slug={heading.slug}>
                         {heading.text}
-                    </a>
-                </li>
-            ))
-        }
-    </ul>
+                    </option>
+                ))
+            }
+        </select>
+    </div>
 </div>
 
 <script>
-    const wideDisplay = window.matchMedia("(min-width: 48rem)");
     const toc = document.querySelector(".toc");
+    const selectList = document.querySelector(".toc select");
 
-    if (wideDisplay.matches && toc) {
-        const links = [...toc.querySelectorAll("a[data-slug]")];
-        const headings = links
-            .map((link) => document.getElementById(link.dataset.slug))
-            .filter(Boolean);
-        const linkBySlug = new Map(links.map((link) => [link.dataset.slug, link]));
+    selectList.addEventListener("change", event => {
+        window.location.hash = event.target.value;
+    });
 
-        let activeSlug = null;
+    const links = [...toc.querySelectorAll("a[data-slug]")];
+    const headings = links
+        .map((link) => document.getElementById(link.dataset.slug))
+        .filter(Boolean);
+    const linkBySlug = new Map(links.map((link) => [link.dataset.slug, link]));
 
-        const clearActive = () => {
+    let activeSlug: string | null = null;
+
+    const update = () => {
+        const threshold = window.innerHeight / 2;
+        let slug = null;
+
+        for (const heading of headings) {
+            if (heading.getBoundingClientRect().top > threshold) break;
+            slug = heading.id;
+        }
+
+        if (slug === null && headings.length > 0) {
+            slug = headings[0].id;
+        }
+
+        if (slug !== activeSlug) {
             linkBySlug.get(activeSlug)?.classList.remove("active");
-            activeSlug = null;
-        };
+            linkBySlug.get(slug)?.classList.add("active");
+            selectList.value = `#${slug}`;
+            activeSlug = slug;
+        }
+    };
 
-        const update = () => {
-            const threshold = window.innerHeight / 2;
-            let slug = null;
-
-            for (const heading of headings) {
-                if (heading.getBoundingClientRect().top > threshold) break;
-                slug = heading.id;
-            }
-
-            if (slug === null && headings.length > 0) {
-                slug = headings[0].id;
-            }
-
-            if (slug !== activeSlug) {
-                linkBySlug.get(activeSlug)?.classList.remove("active");
-                linkBySlug.get(slug)?.classList.add("active");
-                activeSlug = slug;
-            }
-        };
-
-        document.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
-        update();
-    }
+    document.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    update();
 </script>
 
 <style lang="scss">
@@ -85,35 +98,83 @@ const filteredHeadings = headings.filter((heading) => heading.depth <= levels);
         font-size: 1.3rem;
     }
 
-    ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
+    .default {
 
-        li {
-            padding-inline-start: 0;
-            margin: .5rem 0;
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
 
-            a {
-                display: block;
-                padding: 0 0 0 .75rem;
-                border-left: 3px solid var(--color-overlay-light);
-                font-weight: 500;
-                color: var(--color-foreground-muted-3);
-                text-decoration: none;
+            li {
+                padding-inline-start: 0;
+                margin: .5rem 0;
 
-                &:hover {
-                    border-left-color: var(--color-foreground);
-                    color: var(--color-foreground);
+                a {
+                    display: block;
+                    padding: 0 0 0 .75rem;
+                    border-left: 3px solid var(--color-overlay-light);
+                    font-weight: 500;
+                    color: var(--color-foreground-muted-3);
+                    text-decoration: none;
+
+                    &:hover {
+                        border-left-color: var(--color-foreground);
+                        color: var(--color-foreground);
+                    }
+
                 }
 
+                :global(a.active),
+                :global(a.active:hover) {
+                    border-left-color: var(--color-brand);
+                    color: var(--color-brand);
+                }
             }
+        }
+    }
 
-            :global(a.active),
-            :global(a.active:hover) {
-                border-left-color: var(--color-brand);
-                color: var(--color-brand);
-            }
+    .small-display {
+        display: none;
+        padding: 0 0 1rem 0;
+
+        h4 {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 0.3rem;
+            border: 2px solid var(--color-border-2);
+            background: var(--color-background-lower);
+            padding: .5rem 3rem .5rem 1rem;
+            font-family: "Saira", sans-serif;
+            color: var(--color-foreground-muted-2);
+            font-size: 1.1rem;
+
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234b4b60' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 12px 8px;
+        }
+    }
+}
+
+@media (width < 48rem) {
+    .toc {
+        padding: 0;
+
+        .default {
+            display: none;
+        }
+
+        .small-display {
+            display: block;
         }
     }
 }

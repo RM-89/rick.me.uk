@@ -588,25 +588,10 @@ p > code, li > code {
     }
 }
 
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: .2s;
-}
-
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before {
         transition: none !important;
-    }
-
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-        animation: none !important;
     }
 }
 

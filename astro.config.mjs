@@ -14,7 +14,7 @@ export default defineConfig({
     integrations: [
         react(),
         expressiveCode({
-            themes: ['material-theme-palenight', 'github-light'],
+            themes: ['material-theme-palenight'],
             styleOverrides: {
                 codeFontFamily: 'JetBrains Mono, monospace',
                 codeFontSize: '1em',

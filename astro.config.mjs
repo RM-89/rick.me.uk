@@ -4,6 +4,7 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import expressiveCode from 'astro-expressive-code';
+import astroCloudflarePagesHeaders from 'astro-cloudflare-pages-headers';
 
 import { satteriPele } from './src/plugins/satteri-pele.mjs';
 
@@ -24,7 +25,13 @@ export default defineConfig({
                 uiFontSize: '.8em',
             }
         }),
-        mdx()
+        mdx(),
+        astroCloudflarePagesHeaders({
+            headers: {
+                '/_astro/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
+                '/*': { 'X-Content-Type-Options': 'nosniff' },
+            },
+        }),
     ],
     markdown: {
         syntaxHighlight: { type: "shiki", excludeLangs: ["mermaid", "math"] },
